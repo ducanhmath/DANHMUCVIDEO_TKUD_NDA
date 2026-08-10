@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh mục video tham khảo - Thống kê ứng dụng</title>
+<style>
+:root{--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#2563eb;--primary-soft:#eaf2ff;--accent:#0ea5e9;--border:#e2e8f0;--shadow:0 12px 28px rgba(15,23,42,.08);--radius:22px;--font-main:Arial,sans-serif}
+*{box-sizing:border-box} body{margin:0;font-family:var(--font-main);background:radial-gradient(circle at top left,#dbeafe 0,transparent 32%),radial-gradient(circle at bottom right,#e0f2fe 0,transparent 30%),var(--bg);color:var(--text);font-size:18px;line-height:1.6}
+.page{width:min(1200px,100%);margin:auto;padding:24px} .hero{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border-radius:28px;padding:34px 28px;box-shadow:var(--shadow);margin-bottom:22px}
+.hero h1{margin:0 0 8px;font-size:clamp(30px,5vw,48px);line-height:1.15} .hero p{margin:5px 0;font-size:clamp(18px,3vw,23px)} .teacher{font-weight:700}
+.notice{background:#ecfdf5;border:1px solid #a7f3d0;border-left:8px solid #10b981;border-radius:var(--radius);padding:16px 20px;margin-bottom:18px;color:#065f46}
+.tools{display:grid;grid-template-columns:1fr auto;gap:12px;margin-bottom:22px} input,select{border:1px solid var(--border);border-radius:16px;padding:14px 16px;font-size:17px;background:#fff;color:var(--text);outline:none}
+.layout{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start} .list{display:flex;flex-direction:column;gap:14px}
+.chapter-heading{margin:8px 0 0;padding:12px 16px;border-radius:16px;background:#dbeafe;color:#1d4ed8;font-size:20px;font-weight:800}
+.video-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);cursor:pointer;transition:.2s}
+.video-card:hover{transform:translateY(-2px);border-color:var(--primary)} .video-card.active{background:var(--primary-soft);border-color:var(--primary)}
+.badge{display:inline-flex;background:var(--primary);color:#fff;padding:4px 12px;border-radius:999px;font-size:15px;font-weight:bold;margin-bottom:8px}
+.video-card h3{margin:0 0 10px;font-size:20px;line-height:1.38} .chapter-tag{display:inline-block;background:#f1f5f9;color:var(--muted);padding:7px 10px;border-radius:12px;font-size:15px}
+.player-panel{position:sticky;top:18px;background:#fff;border:1px solid var(--border);border-radius:26px;padding:20px;box-shadow:var(--shadow)}
+.player-panel h2{margin:0 0 10px;font-size:clamp(24px,4vw,32px);line-height:1.25;color:var(--primary)} .current-chapter{margin:0 0 14px;color:var(--muted);font-weight:700}
+.video-frame{position:relative;width:100%;padding-top:56.25%;border-radius:20px;overflow:hidden;background:#0f172a;margin-bottom:16px} .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.open-link{display:inline-flex;text-decoration:none;background:var(--primary);color:#fff;padding:12px 17px;border-radius:15px;font-weight:bold} .empty{text-align:center;padding:24px;color:var(--muted);background:#fff;border-radius:var(--radius);border:1px dashed var(--border)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.player-panel{position:static;order:-1}.tools{grid-template-columns:1fr}.page{padding:14px}}
+</style>
+</head>
+<body>
+<main class="page">
+<section class="hero">
+<h1>Danh mục video tham khảo – THỐNG KÊ ỨNG DỤNG</h1>
+<p class="teacher">Giảng viên: NGUYỄN ĐỨC ÁNH</p>
+<p>Chọn video theo chương, tìm nhanh theo tiêu đề và xem trực tiếp ngay trên trang.</p>
+</section>
+<section class="notice"><strong>Thông tin:</strong> Các video trong danh mục này là video công khai trên YouTube, người học có thể xem trực tiếp mà không cần tài khoản được cấp quyền riêng.</section>
+<section class="tools">
+<input id="searchInput" type="text" placeholder="🔍 Tìm theo tiêu đề, số video hoặc tên chương...">
+<select id="chapterFilter"><option value="">Tất cả chương</option></select>
+</section>
+<section class="layout">
+<div id="videoList" class="list"></div>
+<aside class="player-panel">
+<h2 id="currentTitle">Chọn một video để xem</h2>
+<p id="currentChapter" class="current-chapter"></p>
+<div class="video-frame"><iframe id="videoPlayer" src="" title="Video tham khảo môn Thống kê ứng dụng" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+<a id="openYoutube" class="open-link" href="#" target="_blank" rel="noopener">Mở trên YouTube</a>
+</aside>
+</section>
+</main>
+<script>
+const videos=[{stt:'1', title:'[Xác suất thống kê]. Khái niệm phép thử, biến cố. Xác suất của biến cố. Các công thức tính và ví dụ.', youtube:'https://youtu.be/aobCoRwH2q0', chapter:'Chương 2. Biến ngẫu nhiên và luật phân phối xác suất'},
+{stt:'2', title:'[Xác suất thống kê] Biến ngẫu nhiên. Hàm phân phối, hàm mật độ xác suất và các đặc trưng số của BNN.', youtube:'https://youtu.be/G3pYsL9q8ss', chapter:'Chương 2. Biến ngẫu nhiên và luật phân phối xác suất'},
+{stt:'3', title:'[Xác suất thống kê] Một số quy luật phân phối xác suất của biến ngẫu nhiên.', youtube:'https://youtu.be/qiR2Zz1Ilao', chapter:'Chương 2. Biến ngẫu nhiên và luật phân phối xác suất'},
+{stt:'4', title:'Bài thơ Viên Xúc xắc mùa thu. Vẽ Tikz xúc xắc trái tim và code LuaTeX bài toán xác suất về xúc xắc.', youtube:'https://youtu.be/9mWQQU-nvl8', chapter:'ÔN TẬP CHUNG'},
+{stt:'5', title:'Ôn tập XÁC SUẤT THỐNG KÊ (082020)', youtube:'https://youtu.be/K1wbNgtqX2I', chapter:'ÔN TẬP CHUNG'},
+{stt:'6', title:'Bài toán xác suất lấy được cùng số bi cùng màu. Lập trình giải tự động bài toán bằng LuaLaTeX', youtube:'https://youtu.be/mpMClY_dUvY', chapter:'ÔN TẬP CHUNG'},
+{stt:'7', title:'[Xác suất thống kê] Ôn tập quy luật phân phối xác suất của biến ngẫu nhiên.', youtube:'https://youtu.be/0SJb8WRFRfA', chapter:'Chương 2. Biến ngẫu nhiên và luật phân phối xác suất'},
+{stt:'8', title:'[XÁC SUẤT THỐNG KÊ] Thực hành tính các đặc trưng của mẫu thống kê.', youtube:'https://youtu.be/VyvR3jhEhts', chapter:'Chương 1. Thống kê và thu thập dữ liệu'},
+{stt:'9', title:'[Xác suất thống kê] Bài Toán Ước Lượng Khoảng Tỉ Lệ.', youtube:'https://youtu.be/h55rFTbELxc', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'10', title:'[Xác suất thống kê] Bài toán ước lượng khoảng trung bình.', youtube:'https://youtu.be/w_47SUabhdc', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'11', title:'[Xác suất thống kê] Ôn tập một số câu tính xác suất cơ bản (11-2020)', youtube:'https://youtu.be/_pQdRMRqmUY', chapter:'ÔN TẬP CHUNG'},
+{stt:'12', title:'[Xác suất thống kê] Công thức định nghĩa Xác suất cổ điển - Phương pháp giải toán (6-2021)', youtube:'https://youtu.be/8QMZUaqbheA', chapter:'Chương 2. Biến ngẫu nhiên và luật phân phối xác suất'},
+{stt:'13', title:'[LuaLaTeX] Giải bài toán XSTK đề minh họa Toán-2022-Bộ GDĐT. Tự động tính kết quả khi thay đổi số', youtube:'https://youtu.be/RqULSFO_ApM', chapter:'ÔN TẬP CHUNG'},
+{stt:'14', title:'[LuaLaTeX] Giải và mở rộng bài toán XSTK đề thi học sinh giỏi TP HCM-2022. Đếm và liệt kê số phần tử', youtube:'https://youtu.be/VjjN2QCv_6g', chapter:'ÔN TẬP CHUNG'},
+{stt:'15', title:'[Toán cho sinh viên - Xác suất thống kê] Chữa bài tập Bài toán ước lượng khoảng trung bình - 01.', youtube:'https://youtu.be/aR4NDa1CkVA', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'16', title:'[#XSTK 2023] Bài Toán Xác suất-Đề TK 2023 BÀI THI ĐÁNH GIÁ TUYỂN SINH-ĐH CAND-350 Câu tương tự', youtube:'https://youtu.be/ba9ObYfWtDY', chapter:'ÔN TẬP CHUNG'},
+{stt:'17', title:'[Xác suất Thống kê] Bảng tính mẫu và thực hành tính đặc trưng bảng mẫu bằng CASIO 580 và Excel', youtube:'https://youtu.be/JLYHaLXPuBM', chapter:'Chương 1. Thống kê và thu thập dữ liệu'},
+{stt:'18', title:'[TKUD] Bài tập ước lượng trung bình tổng thể TH1, n lớn hơn 30, σ² biết-Giải chi tiết Casio & bảng B', youtube:'https://youtu.be/7YNRkvX6TW4', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'19', title:'[TKUD] Bài tập ước lượng trung bình tổng thể TH2, n lớn hơn 30, phương sai tổng thể σ² chưa biết', youtube:'https://youtu.be/3idWwL4rATQ', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'20', title:'[TKUD] Hướng dẫn xem nội dung bài học trên trang bài học điện tử - Bài Ước lượng trung bình tổng thể', youtube:'https://youtu.be/EWTbaVkQ6_g', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'21', title:'[TKUD] HƯỚNG DẪN SOẠN THẢO FILE TÀI LIỆU WORD BÀI TẬP VỀ ƯỚC LƯỢNG TỈ LỆ - THỐNG KÊ ỨNG DỤNG', youtube:'https://youtu.be/mPKZO9vaVNM', chapter:'Chương 3. Ước lượng các tham số tổng thể'},
+{stt:'22', title:'[TKUD] ÔN TẬP BÀI TOÁN ƯỚC LƯỢNG TRUNG BÌNH (Giải với máy tính casio)', youtube:'https://youtu.be/4B4h9eeS0R0', chapter:'Chương 3. Ước lượng các tham số tổng thể'}];
+const videoList=document.getElementById("videoList"),searchInput=document.getElementById("searchInput"),chapterFilter=document.getElementById("chapterFilter"),currentTitle=document.getElementById("currentTitle"),currentChapter=document.getElementById("currentChapter"),videoPlayer=document.getElementById("videoPlayer"),openYoutube=document.getElementById("openYoutube");
+const chapters=[...new Set(videos.map(v=>v.chapter))];
+chapters.forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;chapterFilter.appendChild(o)});
+function getYoutubeId(url){const u=url.trim();if(u.includes("youtu.be/"))return u.split("youtu.be/")[1].split("?")[0];if(u.includes("watch?v="))return u.split("watch?v=")[1].split("&")[0];return u}
+function selectVideo(v,card){document.querySelectorAll(".video-card").forEach(x=>x.classList.remove("active"));if(card)card.classList.add("active");currentTitle.textContent=v.title;currentChapter.textContent=v.chapter;videoPlayer.src="https://www.youtube.com/embed/"+getYoutubeId(v.youtube);openYoutube.href=v.youtube}
+function renderVideos(){
+ const k=searchInput.value.toLowerCase().trim(), ch=chapterFilter.value;
+ const filtered=videos.filter(v=>(!ch||v.chapter===ch)&&(`${v.stt} ${v.title} ${v.chapter}`.toLowerCase().includes(k)));
+ videoList.innerHTML=""; if(!filtered.length){videoList.innerHTML='<div class="empty">Không tìm thấy video phù hợp.</div>';return}
+ let last="";
+ filtered.forEach((v,i)=>{if(v.chapter!==last){const h=document.createElement("div");h.className="chapter-heading";h.textContent=v.chapter;videoList.appendChild(h);last=v.chapter}
+ const card=document.createElement("article");card.className="video-card";card.innerHTML=`<div class="badge">Video ${v.stt}</div><h3>${v.title}</h3><div class="chapter-tag">${v.chapter}</div>`;card.addEventListener("click",()=>selectVideo(v,card));videoList.appendChild(card);if(i===0)setTimeout(()=>selectVideo(v,card),0)});
+}
+searchInput.addEventListener("input",renderVideos);chapterFilter.addEventListener("change",renderVideos);renderVideos();
+</script>
+</body>
+</html>
